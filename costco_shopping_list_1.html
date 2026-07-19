@@ -1,0 +1,333 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --ink:#0E1210;
+    --surface:#171C19;
+    --surface-2:#1F2621;
+    --line: rgba(255,255,255,0.08);
+    --chalk:#F4F2EA;
+    --chalk-dim:#A7B0A9;
+    --lime:#D8FF3E;
+    --steel:#5C7C74;
+    --radius: 14px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    background: var(--ink);
+    color: var(--chalk);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+  .wrap{ max-width: 560px; margin: 0 auto; padding: 0 16px; }
+
+  .hero{
+    padding: 28px 16px 18px;
+    background: radial-gradient(circle at 15% 0%, rgba(216,255,62,0.10), transparent 55%), var(--ink);
+    border-bottom: 1px solid var(--line);
+  }
+  .eyebrow{
+    font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--lime); margin-bottom: 10px;
+  }
+  h1{
+    font-family: 'Anton', sans-serif; font-weight: 400; font-size: 36px; line-height: 0.92;
+    text-transform: uppercase; margin: 0 0 10px;
+  }
+  h1 span{ color: var(--lime); }
+  .hero-sub{ color: var(--chalk-dim); font-size: 14px; line-height: 1.5; max-width: 46ch; }
+
+  .overall-progress{
+    margin-top: 16px; display: flex; align-items: center; gap: 10px;
+  }
+  .overall-bar{ flex: 1; height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+  .overall-fill{ height: 100%; background: var(--lime); width: 0%; transition: width 0.35s ease; }
+  .overall-label{ font-family:'DM Mono', monospace; font-size: 12px; color: var(--chalk-dim); white-space: nowrap; }
+
+  #resetBtn{
+    margin-top: 14px; font-family:'DM Mono',monospace; font-size:11px; letter-spacing:0.04em;
+    color: var(--chalk-dim); background: var(--surface); border:1px solid var(--line);
+    padding: 8px 12px; border-radius: 8px; cursor: pointer;
+  }
+
+  .route-strip{
+    position: sticky; top: 0; z-index: 20; display: flex; gap: 6px; overflow-x: auto;
+    padding: 10px 16px; background: rgba(14,18,16,0.92); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line); scrollbar-width: none;
+  }
+  .route-strip::-webkit-scrollbar{ display:none; }
+  .rchip{
+    flex: 0 0 auto; font-family:'DM Mono', monospace; font-size: 11px; letter-spacing: 0.05em;
+    padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--chalk-dim);
+    background: var(--surface); white-space: nowrap; display: flex; align-items: center; gap: 6px;
+  }
+  .rchip .dot{ width: 6px; height: 6px; border-radius: 50%; background: var(--steel); }
+  .rchip.complete{ color: var(--lime); border-color: rgba(216,255,62,0.35); }
+  .rchip.complete .dot{ background: var(--lime); }
+
+  .section{
+    margin-top: 18px; border: 1px solid var(--line); border-radius: var(--radius);
+    overflow: hidden; background: var(--surface); scroll-margin-top: 64px;
+  }
+  .section-head{
+    display: flex; align-items: center; gap: 12px; padding: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .section-num{
+    font-family:'Anton', sans-serif; font-size: 20px; color: var(--steel); width: 30px; flex-shrink: 0;
+  }
+  .section-titles{ flex: 1; }
+  .section-name{ font-weight: 800; font-size: 15px; }
+  .section-hint{ font-family:'DM Mono', monospace; font-size: 11px; color: var(--lime); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .section-count{ font-family:'DM Mono', monospace; font-size: 12px; color: var(--chalk-dim); }
+
+  .item{
+    display: flex; align-items: center; gap: 12px; padding: 13px 16px;
+    border-top: 1px solid var(--line); cursor: pointer; user-select: none;
+  }
+  .item:first-of-type{ border-top: none; }
+
+  .check{
+    width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid var(--steel);
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+  .check.pop{ animation: pop 0.32s ease; }
+  @keyframes pop{
+    0%{ transform: scale(1); }
+    40%{ transform: scale(1.28); }
+    100%{ transform: scale(1); }
+  }
+  .check.done{ background: var(--lime); border-color: var(--lime); }
+  .check svg{
+    width: 15px; height: 15px; color: var(--ink);
+    stroke-dasharray: 22; stroke-dashoffset: 22;
+    transition: stroke-dashoffset 0.28s ease 0.05s;
+  }
+  .check.done svg{ stroke-dashoffset: 0; }
+
+  .item-main{ flex: 1; min-width: 0; }
+  .item-name{ font-weight: 700; font-size: 14.5px; transition: color 0.2s ease; }
+  .item-note{ font-size: 12px; color: var(--chalk-dim); margin-top: 2px; }
+  .item.done .item-name{ color: var(--chalk-dim); text-decoration: line-through; text-decoration-color: var(--steel); }
+  .item-price{ font-family:'DM Mono', monospace; font-size: 12px; color: var(--chalk-dim); flex-shrink: 0; }
+  .item.done .item-price{ color: var(--steel); }
+
+  .cost-footer{
+    margin-top: 20px; padding: 16px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); display: flex; justify-content: space-between; align-items: center;
+  }
+  .cost-label{ font-size: 13px; color: var(--chalk-dim); }
+  .cost-value{ font-family:'Anton', sans-serif; font-size: 22px; color: var(--lime); }
+
+  footer{
+    margin-top: 22px; padding: 18px 16px 30px; text-align: center;
+    font-family:'DM Mono', monospace; font-size: 11px; color: var(--chalk-dim); letter-spacing: 0.03em;
+  }
+</style>
+
+<div class="hero">
+  <div class="wrap" style="padding:0;">
+    <div class="eyebrow">COSTCO RUN · FRESH ONLY</div>
+    <h1>Aisle by <span>Aisle</span></h1>
+    <p class="hero-sub">Ordered the way you'll actually walk the store — produce first, then the seafood counter, dairy, and the center aisles last. Tap an item to check it off, it saves automatically.</p>
+    <div class="overall-progress">
+      <div class="overall-bar"><div class="overall-fill" id="overallFill"></div></div>
+      <div class="overall-label" id="overallLabel">0/0</div>
+    </div>
+    <button id="resetBtn">RESET LIST</button>
+  </div>
+</div>
+
+<div class="route-strip" id="routeStrip"></div>
+<div class="wrap" id="sections"></div>
+
+<div class="wrap">
+  <div class="cost-footer">
+    <div class="cost-label">Estimated total</div>
+    <div class="cost-value">$145–165</div>
+  </div>
+</div>
+
+<footer>MADE FOR YOUR PHONE · WALK THE STORE IN ORDER, TOP TO BOTTOM</footer>
+
+<script>
+const DATA = [
+  {
+    id: 'produce', name: 'Produce', hint: 'Enter & first wall of the store',
+    items: [
+      {name:'Broccoli', note:'Fresh, not frozen', price:'$5'},
+      {name:'Spinach or mixed greens', note:'', price:'$5'},
+      {name:'Bell peppers', note:'Bag', price:'$7'},
+      {name:'Cucumbers or zucchini', note:'', price:'$5'},
+      {name:'Berries', note:'Fresh, 2 lb', price:'$9'},
+      {name:'Bananas or apples', note:'Bag', price:'$5'},
+      {name:'Lemons', note:'', price:'$5'},
+      {name:'Garlic', note:'', price:'$3'},
+    ]
+  },
+  {
+    id: 'seafood', name: 'Meat & Seafood Counter', hint: 'Back wall, refrigerated case',
+    items: [
+      {name:'Fresh salmon fillet', note:'~2 lb, seafood counter', price:'$20–25'},
+      {name:'Fresh cod fillet', note:'~2 lb, no shrimp', price:'$14–16'},
+    ]
+  },
+  {
+    id: 'dairy', name: 'Dairy & Eggs', hint: 'Refrigerated aisles',
+    items: [
+      {name:'Eggs', note:'2 dozen', price:'$5'},
+      {name:'Greek yogurt', note:'Large tub', price:'$7'},
+      {name:'Cheese', note:'Block or shredded', price:'$9'},
+    ]
+  },
+  {
+    id: 'pantry', name: 'Center Aisles', hint: 'Dry goods, on the way to checkout',
+    items: [
+      {name:'Quinoa', note:'4.5 lb bag, lasts weeks', price:'$10'},
+      {name:'Oats', note:'Large tub, lasts weeks', price:'$7'},
+      {name:'Olive oil', note:'Large bottle, lasts months', price:'$14'},
+      {name:'Almonds', note:'2.5 lb bag, lasts weeks', price:'$12'},
+    ]
+  },
+];
+
+const checkSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+const STORAGE_KEY = 'costco-list-v1';
+const state = {};
+let storageReady = false;
+
+async function loadState(){
+  DATA.forEach(s => { state[s.id] = new Set(); });
+  try{
+    const result = await window.storage.get(STORAGE_KEY, false);
+    if(result && result.value){
+      const parsed = JSON.parse(result.value);
+      Object.keys(parsed).forEach(id => { state[id] = new Set(parsed[id]); });
+    }
+  }catch(err){}
+  storageReady = true;
+}
+
+async function saveState(){
+  try{
+    const plain = {};
+    Object.keys(state).forEach(id => { plain[id] = Array.from(state[id]); });
+    await window.storage.set(STORAGE_KEY, JSON.stringify(plain), false);
+  }catch(err){ console.error('Could not save', err); }
+}
+
+async function resetAll(){
+  DATA.forEach(s => { state[s.id] = new Set(); });
+  await saveState();
+  render();
+}
+
+function totals(){
+  let done = 0, total = 0;
+  DATA.forEach(s => { total += s.items.length; done += state[s.id].size; });
+  return {done, total};
+}
+
+function render(){
+  const strip = document.getElementById('routeStrip');
+  const sectionsEl = document.getElementById('sections');
+  strip.innerHTML = '';
+  sectionsEl.innerHTML = '';
+
+  DATA.forEach((section, si) => {
+    if(!state[section.id]) state[section.id] = new Set();
+    const doneCount = state[section.id].size;
+    const total = section.items.length;
+    const complete = doneCount === total;
+
+    const chip = document.createElement('div');
+    chip.className = 'rchip' + (complete ? ' complete' : '');
+    chip.innerHTML = `<span class="dot"></span>${section.name}`;
+    chip.addEventListener('click', () => {
+      document.getElementById('sec-' + section.id).scrollIntoView({behavior:'smooth', block:'start'});
+    });
+    strip.appendChild(chip);
+
+    const card = document.createElement('div');
+    card.className = 'section';
+    card.id = 'sec-' + section.id;
+    card.innerHTML = `
+      <div class="section-head">
+        <div class="section-num">${String(si+1).padStart(2,'0')}</div>
+        <div class="section-titles">
+          <div class="section-name">${section.name}</div>
+          <div class="section-hint">${section.hint}</div>
+        </div>
+        <div class="section-count">${doneCount}/${total}</div>
+      </div>
+      ${section.items.map((it, ii) => {
+        const isDone = state[section.id].has(ii);
+        return `
+        <div class="item ${isDone?'done':''}" data-sec="${section.id}" data-idx="${ii}">
+          <div class="check ${isDone?'done':''}">${checkSvg}</div>
+          <div class="item-main">
+            <div class="item-name">${it.name}</div>
+            ${it.note ? `<div class="item-note">${it.note}</div>` : ''}
+          </div>
+          <div class="item-price">${it.price}</div>
+        </div>`;
+      }).join('')}
+    `;
+    sectionsEl.appendChild(card);
+
+    card.querySelectorAll('.item').forEach(row => {
+      row.addEventListener('click', () => {
+        const idx = parseInt(row.getAttribute('data-idx'));
+        const set = state[section.id];
+        const nowDone = !set.has(idx);
+        if(nowDone) set.add(idx); else set.delete(idx);
+
+        row.classList.toggle('done', nowDone);
+        const checkEl = row.querySelector('.check');
+        checkEl.classList.toggle('done', nowDone);
+        if(nowDone){
+          checkEl.classList.remove('pop');
+          void checkEl.offsetWidth;
+          checkEl.classList.add('pop');
+        }
+        updateSectionCount(section.id);
+        updateOverall();
+        saveState();
+      });
+    });
+  });
+  updateOverall();
+}
+
+function updateSectionCount(sectionId){
+  const section = DATA.find(s => s.id === sectionId);
+  const countEl = document.querySelector(`#sec-${sectionId} .section-count`);
+  const chipEl = document.querySelectorAll('.rchip')[DATA.findIndex(s=>s.id===sectionId)];
+  const doneCount = state[sectionId].size;
+  const total = section.items.length;
+  if(countEl) countEl.textContent = `${doneCount}/${total}`;
+  if(chipEl) chipEl.classList.toggle('complete', doneCount === total);
+}
+
+function updateOverall(){
+  const {done, total} = totals();
+  document.getElementById('overallFill').style.width = (total? (done/total*100):0) + '%';
+  document.getElementById('overallLabel').textContent = `${done}/${total}`;
+}
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if(confirm('Clear all checked items?')) resetAll();
+});
+
+async function init(){
+  document.getElementById('sections').innerHTML = '<div style="padding:30px 0; text-align:center; color:var(--chalk-dim); font-family:\'DM Mono\',monospace; font-size:12px;">Loading your list…</div>';
+  await loadState();
+  render();
+}
+init();
+</script>
